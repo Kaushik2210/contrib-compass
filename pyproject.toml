@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contrib-compass"
+version = "0.1.0"
+description = "Check whether a GitHub issue is actually open for you to work on, before you spend hours on it."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["github", "open-source", "contributing", "issues", "cli"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Topic :: Software Development",
+]
+
+[project.scripts]
+contrib-compass = "contrib_compass.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
