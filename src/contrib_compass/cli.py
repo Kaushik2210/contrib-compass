@@ -10,8 +10,8 @@ from typing import List, Optional
 from . import __version__
 from .github import Client, GitHubError, RateLimited, find_token, parse_issue_ref, parse_repo_ref
 from .policy import scan_policy
-from .report import check_as_json, dump_json, render_check, render_scan, use_colour
-from .signals import BLOCK, Finding, analyse_issue, verdict
+from .report import check_as_json, dump_json, render_check, render_scan, render_status, use_colour
+from .signals import BLOCK, Finding, analyse_issue, summarise_contributions, verdict
 
 EXIT = {"GO": 0, "CAUTION": 1, "SKIP": 2}
 ERROR = 3
@@ -84,6 +84,17 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_status(args: argparse.Namespace) -> int:
+    client = _client()
+    login = args.login or client.login()
+    rows = summarise_contributions(client.my_open_contributions(login))
+    if args.json:
+        dump_json({"login": login, "open": rows})
+    else:
+        print(render_status(rows, login))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="contrib-compass",
@@ -109,6 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--all", action="store_true", help="also show issues that would be skipped")
     scan.add_argument("--json", action="store_true")
     scan.set_defaults(func=cmd_scan)
+    status = sub.add_parser("status", help="list your open PRs and issues in other people's repositories")
+    status.add_argument("login", nargs="?", help="GitHub user (default: whoever your token belongs to)")
+    status.add_argument("--json", action="store_true")
+    status.set_defaults(func=cmd_status)
     return parser
 
 

@@ -221,3 +221,28 @@ def verdict(findings: Iterable[Finding]) -> str:
     if WARN in severities:
         return "CAUTION"
     return "GO"
+
+
+def summarise_contributions(items: Iterable[Dict[str, Any]], now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+    """Turn search results (your open PRs/issues elsewhere) into one row each.
+
+    `quiet_days` is how long nobody has touched the thread; a PR that is quiet
+    for weeks usually needs a polite nudge or a rebase.
+    """
+    now = now or datetime.now(timezone.utc)
+    rows: List[Dict[str, Any]] = []
+    for item in items:
+        url = item.get("repository_url", "")
+        repo = "/".join(url.rstrip("/").split("/")[-2:]) if url else "?"
+        rows.append({
+            "repo": repo,
+            "number": item.get("number"),
+            "kind": "PR" if item.get("pull_request") else "issue",
+            "title": item.get("title", ""),
+            "draft": bool(item.get("draft")),
+            "comments": item.get("comments", 0),
+            "age_days": _days_between(parse_time(item["created_at"]), now),
+            "quiet_days": _days_between(parse_time(item["updated_at"]), now),
+        })
+    rows.sort(key=lambda r: (r["repo"], r["number"] or 0))
+    return rows

@@ -53,3 +53,25 @@ def render_scan(rows: List[Dict[str, Any]], colour: bool = False) -> str:
 
 def dump_json(data: Any, stream: Optional[Any] = None) -> None:
     (stream or sys.stdout).write(json.dumps(data, indent=2) + "\n")
+
+
+def render_status(rows: List[Dict[str, Any]], login: str) -> str:
+    if not rows:
+        return f"{login} has no open PRs or issues in other people's repositories."
+    lines = [f"{login}: {len(rows)} open item(s) in other people's repositories"]
+    current = None
+    for row in rows:
+        if row["repo"] != current:
+            current = row["repo"]
+            lines.append(f"\n{current}")
+        flags = []
+        if row["draft"]:
+            flags.append("draft")
+        if row["quiet_days"] >= 14:
+            flags.append(f"quiet {row['quiet_days']}d: consider a polite nudge")
+        extra = f"  [{'; '.join(flags)}]" if flags else ""
+        lines.append(
+            f"  {row['kind']:<5} #{row['number']:<6} {row['title'][:55]}  "
+            f"({row['age_days']}d old, {row['comments']} comment(s)){extra}"
+        )
+    return "\n".join(lines)

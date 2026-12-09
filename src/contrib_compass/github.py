@@ -127,6 +127,16 @@ class Client:
             raise
         return body.decode("utf-8", "replace")
 
+    def login(self) -> str:
+        return self.get_json("/user")["login"]
+
+    def my_open_contributions(self, login: str) -> List[Dict[str, Any]]:
+        """Open PRs and issues by `login` in repositories they do not own."""
+        from urllib.parse import quote
+
+        query = quote(f"author:{login} state:open -user:{login}")
+        return self.get_json(f"/search/issues?q={query}&per_page=100&sort=updated")["items"]
+
     # Convenience wrappers -------------------------------------------------
 
     def issue(self, owner: str, repo: str, number: int) -> Dict[str, Any]:

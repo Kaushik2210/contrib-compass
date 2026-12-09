@@ -36,6 +36,7 @@ Verdict: SKIP
 | `contrib-compass check owner/repo#123` | Judge one issue (a full issue URL works too). |
 | `contrib-compass policy owner/repo` | Show the project's contribution rules found in its docs. |
 | `contrib-compass scan owner/repo` | Rank open, unassigned issues (default label: `good first issue`). |
+| `contrib-compass status [login]` | List your open PRs and issues in other people's repos, with how long each has been quiet. |
 
 Add `--json` to any command for machine-readable output. Exit codes: `0` GO, `1` CAUTION,
 `2` SKIP, `3` error, so it works in scripts.
