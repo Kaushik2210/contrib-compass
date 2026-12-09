@@ -50,6 +50,7 @@ CLAIM_RE = re.compile(
     r"|^/assign\b"
     r"|\bi'?m on it\b"
     r"|\bi am working on\b"
+    r"|\bi(?:'d| would) (?:like|love) to (?:contribute|work on|take|implement|submit|fix|tackle|pick up)\b"
     r"|\bi(?:'ve| have) (?:submitted|opened|created|made|sent|raised) (?:a |the |an )?(?:fix|pr|pull request|patch)\b)",
     re.IGNORECASE | re.MULTILINE,
 )

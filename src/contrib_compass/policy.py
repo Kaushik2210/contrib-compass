@@ -77,7 +77,8 @@ def scan_policy(texts: Dict[str, str]) -> List[Finding]:
     if where:
         out.append(Finding("ai-banned", BLOCK, f"{where} prohibits AI-generated contributions."))
     else:
-        ai_file = _first_match_file(texts, AI_RULES_RE)
+        # Skip the README: product blurbs such as "AI-native" are not contribution rules.
+        ai_file = _first_match_file({n: b for n, b in texts.items() if n != "README.md"}, AI_RULES_RE)
         if ai_file or any("ai_policy" in n.lower() for n in texts):
             ai_file = ai_file or next(n for n in texts if "ai_policy" in n.lower())
             out.append(Finding(

@@ -27,6 +27,9 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("ai-rules", {x.code for x in f})
         self.assertEqual(verdict(f), "CAUTION")
 
+    def test_readme_marketing_is_not_an_ai_rule(self):
+        self.assertNotIn("ai-rules", codes({"README.md": "An AI-native notebook that can generate code."}))
+
     def test_ai_policy_file_alone_warns(self):
         self.assertIn("ai-rules", codes({"AI_POLICY.md": "Please read carefully."}))
 
