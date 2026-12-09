@@ -20,7 +20,7 @@ POLICY_FILES = (
 )
 
 CLOSED_RE = re.compile(
-    r"(?:not (?:currently )?(?:open|accepting)(?: for)?(?: external| outside)? (?:contributions?|pull requests?|prs?)"
+    r"(?:not (?:currently )?(?:open (?:for|to)|accepting) (?:external |outside )?(?:contributions?|pull requests?|prs?)"
     r"|(?:no longer|not) accept(?:ing)? (?:external |outside )?(?:contributions?|pull requests?|prs?)"
     r"|closed (?:to|for) (?:external )?contributions?"
     r"|contributions? (?:are )?(?:currently )?closed)",

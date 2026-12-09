@@ -16,6 +16,14 @@ class PolicyTests(unittest.TestCase):
         f = scan_policy({"README.md": "This project is not currently accepting external contributions."})
         self.assertEqual(verdict(f), "SKIP")
 
+    def test_do_not_open_prs_for_features_is_not_a_closed_project(self):
+        text = "Please do not open pull requests for new features without prior discussion."
+        self.assertNotIn("repo-closed", codes({"CONTRIBUTING.md": text}))
+
+    def test_not_open_to_contributions_variants_still_block(self):
+        for text in ("We are not open to outside contributions.", "This repo is not open for contributions."):
+            self.assertIn("repo-closed", codes({"README.md": text}), text)
+
     def test_ai_ban_blocks(self):
         f = scan_policy({"CONTRIBUTING.md": "We do not accept AI-generated pull requests."})
         self.assertIn("ai-banned", {x.code for x in f})
