@@ -11,6 +11,7 @@ BLOCK, WARN, INFO, GOOD = "block", "warn", "info", "good"
 
 STALE_CLAIM_DAYS = 21
 STALE_ISSUE_DAYS = 365
+CROWDED_PR_COUNT = 3
 
 
 @dataclass(frozen=True)
@@ -169,6 +170,12 @@ def linked_pr_findings(timeline: List[Dict[str, Any]]) -> List[Finding]:
             out.append(Finding("pr-open", BLOCK, f"PR #{number} by {author} that references it is still open."))
         else:
             out.append(Finding("pr-closed", INFO, f"PR #{number} by {author} was closed without merging; check why."))
+    abandoned = sum(1 for f in out if f.code == "pr-closed")
+    if abandoned >= CROWDED_PR_COUNT:
+        out.append(Finding(
+            "crowded", WARN,
+            f"{abandoned} PRs for this were already closed unmerged; the real problem is probably harder than it looks or undecided.",
+        ))
     return out
 
 

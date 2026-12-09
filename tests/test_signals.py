@@ -101,6 +101,16 @@ class LinkedPrTests(unittest.TestCase):
         self.assertIn("pr-closed", codes(f))
         self.assertEqual(verdict(f), "GO")
 
+    def test_many_abandoned_prs_mark_issue_crowded(self):
+        events = [pr_event(n, state="closed") for n in (1, 2, 3)]
+        f = analyse_issue(issue(), [], events, NOW)
+        self.assertIn("crowded", codes(f))
+        self.assertEqual(verdict(f), "CAUTION")
+
+    def test_two_abandoned_prs_are_not_crowded(self):
+        f = analyse_issue(issue(), [], [pr_event(1, state="closed"), pr_event(2, state="closed")], NOW)
+        self.assertNotIn("crowded", codes(f))
+
     def test_same_pr_counted_once(self):
         f = analyse_issue(issue(), [], [pr_event(12), pr_event(12)], NOW)
         self.assertEqual(sum(1 for x in f if x.code == "pr-open"), 1)
