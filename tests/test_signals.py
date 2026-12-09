@@ -63,6 +63,10 @@ class ClaimTests(unittest.TestCase):
         f = analyse_issue(issue(), [comment("Can I work on this?")], [], NOW)
         self.assertIn("claimed", codes(f))
 
+    def test_announcing_a_pr_counts(self):
+        f = analyse_issue(issue(), [comment("I've submitted a fix for this: #9907")], [], NOW)
+        self.assertIn("claimed", codes(f))
+
     def test_take_a_look_is_not_a_claim(self):
         f = analyse_issue(issue(), [comment("I'll take a look at the logs tomorrow.")], [], NOW)
         self.assertNotIn("claimed", codes(f))
